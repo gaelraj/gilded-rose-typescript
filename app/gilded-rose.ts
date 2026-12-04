@@ -29,51 +29,57 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (item.name != AGED_BRIE && item.name != BACKSTAGE_PASS) {
-        if (item.quality > MIN_QUALITY) {
-          if (item.name != SULFURAS) {
-            item.quality = item.quality - 1
-          }
-        }
+      if (item.name === SULFURAS) {
+        continue;
+      }
+      if (item.name === AGED_BRIE) {
+        this.updateAgedBrie(item);
+      } else if (item.name === BACKSTAGE_PASS) {
+        this.updateBackstagePass(item);
       } else {
-        if (item.quality < MAX_QUALITY) {
-          item.quality = item.quality + 1
-          if (item.name == BACKSTAGE_PASS) {
-            if (item.sellIn < BACKSTAGE_DOUBLE_GAIN_THRESHOLD) {
-              if (item.quality < MAX_QUALITY) {
-                item.quality = item.quality + 1
-              }
-            }
-            if (item.sellIn < BACKSTAGE_TRIPLE_GAIN_THRESHOLD) {
-              if (item.quality < MAX_QUALITY) {
-                item.quality = item.quality + 1
-              }
-            }
-          }
-        }
-      }
-      if (item.name != SULFURAS) {
-        item.sellIn = item.sellIn - 1;
-      }
-      if (item.sellIn < 0) {
-        if (item.name != AGED_BRIE) {
-          if (item.name != BACKSTAGE_PASS) {
-            if (item.quality > MIN_QUALITY) {
-              if (item.name != SULFURAS) {
-                item.quality = item.quality - 1
-              }
-            }
-          } else {
-            item.quality = item.quality - item.quality
-          }
-        } else {
-          if (item.quality < MAX_QUALITY) {
-            item.quality = item.quality + 1
-          }
-        }
+        this.updateNormalItem(item);
       }
     }
 
     return this.items;
+  }
+
+  private updateNormalItem(item: Item) {
+    if (item.quality > MIN_QUALITY) {
+      item.quality -= 1;
+    }
+
+    item.sellIn -= 1;
+    if (item.sellIn < 0 && item.quality > MIN_QUALITY) {
+      item.quality -= 1;
+    }
+  }
+
+  private updateAgedBrie(item: Item) {
+    if (item.quality < MAX_QUALITY) {
+      item.quality += 1;
+    }
+
+    item.sellIn -= 1;
+    if (item.sellIn < 0 && item.quality < MAX_QUALITY) {
+      item.quality += 1;
+    }
+  }
+
+  private updateBackstagePass(item: Item) {
+    if (item.quality < MAX_QUALITY) {
+      item.quality += 1;
+    }
+    if (item.sellIn < BACKSTAGE_DOUBLE_GAIN_THRESHOLD && item.quality < MAX_QUALITY) {
+      item.quality += 1;
+    }
+    if (item.sellIn < BACKSTAGE_TRIPLE_GAIN_THRESHOLD && item.quality < MAX_QUALITY) {
+      item.quality += 1;
+    }
+
+    item.sellIn -= 1;
+    if (item.sellIn < 0) {
+      item.quality -= item.quality;
+    }
   }
 }

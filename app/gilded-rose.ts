@@ -37,21 +37,25 @@ export class GildedRose {
       } else if (item.name === BACKSTAGE_PASS) {
         this.updateBackstagePass(item);
       } else {
-        this.updateNormalItem(item);
+        const dailyQualityLoss = item.name.startsWith('Conjured ') ? 2 : 1;
+        this.updateDegradingItem(item, dailyQualityLoss);
       }
     }
 
     return this.items;
   }
 
-  private updateNormalItem(item: Item) {
-    if (item.quality > MIN_QUALITY) {
-      item.quality -= 1;
-    }
-
+  private updateDegradingItem(item: Item, dailyQualityLoss: number) {
+    this.decreaseQuality(item, dailyQualityLoss);
     item.sellIn -= 1;
-    if (item.sellIn < 0 && item.quality > MIN_QUALITY) {
-      item.quality -= 1;
+    if (item.sellIn < 0) {
+      this.decreaseQuality(item, dailyQualityLoss);
+    }
+  }
+
+  private decreaseQuality(item: Item, points: number) {
+    if (item.quality > MIN_QUALITY) {
+      item.quality -= points === 1 ? points : Math.min(item.quality, points);
     }
   }
 

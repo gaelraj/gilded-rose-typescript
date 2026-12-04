@@ -147,23 +147,23 @@ describe('Gilded Rose', () => {
     expect(item.quality).toBe(0);
   });
 
-  it('conjured_item_currently_degrades_like_a_normal_item_before_expiration', () => {
+  it('conjured_item_loses_two_quality_points_before_expiration', () => {
     const item = new Item('Conjured Mana Cake', 10, 20);
     const gildedRose = new GildedRose([item]);
 
     gildedRose.updateQuality();
 
     expect(item.sellIn).toBe(9);
-    expect(item.quality).toBe(19);
+    expect(item.quality).toBe(18);
   });
 
-  it('conjured_item_currently_loses_two_quality_points_on_expiration', () => {
+  it('conjured_item_loses_four_quality_points_on_expiration', () => {
     const item = new Item('Conjured Mana Cake', 0, 20);
     const gildedRose = new GildedRose([item]);
 
     gildedRose.updateQuality();
 
     expect(item.sellIn).toBe(-1);
-    expect(item.quality).toBe(18);
+    expect(item.quality).toBe(16);
   });
 });

@@ -10,12 +10,20 @@ Install dependencies
 npm install
 ```
 
-## Run the unit tests from the Command-Line
-
-There are two unit test frameworks to choose from, Jest and Mocha.
+## Run the Jest tests
 
 ```sh
 npm run test:jest
+```
+
+The suite includes 17 behavior tests and two approval tests. The approval tests
+compare the updated inventory and the 30-day simulation with committed snapshots.
+The 30-day simulation snapshot serves as the golden master.
+
+To verify all 19 tests in CI mode:
+
+```sh
+npm run test:jest -- --ci --runInBand
 ```
 
 To run all tests in watch mode
@@ -39,9 +47,9 @@ _You may need to install `ts-node`_
 npx ts-node test/golden-master-text-test.ts
 ```
 
-Or with number of days as args:
+To run the same 30-day simulation used by Jest:
 ```sh
-npx ts-node test/golden-master-text-test.ts 10
+npx ts-node test/golden-master-text-test.ts 30
 ```
 
 You should make sure the command shown above works when you execute it in a terminal before trying to use TextTest (see below).

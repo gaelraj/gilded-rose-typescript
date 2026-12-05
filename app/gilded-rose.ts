@@ -1,12 +1,21 @@
+import {
+  AgedBrieUpdater,
+  BackstagePassUpdater,
+  ConjuredItemUpdater,
+  NormalItemUpdater,
+  SulfurasUpdater,
+} from './item-updaters';
+import type { ItemUpdater } from './item-updaters';
+
 const AGED_BRIE = 'Aged Brie';
 const BACKSTAGE_PASS = 'Backstage passes to a TAFKAL80ETC concert';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 
-const BACKSTAGE_DOUBLE_GAIN_THRESHOLD = 11;
-const BACKSTAGE_TRIPLE_GAIN_THRESHOLD = 6;
-
-const MIN_QUALITY = 0;
-const MAX_QUALITY = 50;
+const agedBrieUpdater = new AgedBrieUpdater();
+const backstagePassUpdater = new BackstagePassUpdater();
+const conjuredItemUpdater = new ConjuredItemUpdater();
+const normalItemUpdater = new NormalItemUpdater();
+const sulfurasUpdater = new SulfurasUpdater();
 
 export class Item {
   name: string;
@@ -29,61 +38,22 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (item.name === SULFURAS) {
-        continue;
-      }
-      if (item.name === AGED_BRIE) {
-        this.updateAgedBrie(item);
-      } else if (item.name === BACKSTAGE_PASS) {
-        this.updateBackstagePass(item);
-      } else {
-        const dailyQualityLoss = item.name.startsWith('Conjured ') ? 2 : 1;
-        this.updateDegradingItem(item, dailyQualityLoss);
-      }
+      this.updaterFor(item).update(item);
     }
 
     return this.items;
   }
 
-  private updateDegradingItem(item: Item, dailyQualityLoss: number) {
-    this.decreaseQuality(item, dailyQualityLoss);
-    item.sellIn -= 1;
-    if (item.sellIn < 0) {
-      this.decreaseQuality(item, dailyQualityLoss);
-    }
-  }
-
-  private decreaseQuality(item: Item, points: number) {
-    if (item.quality > MIN_QUALITY) {
-      item.quality -= points === 1 ? points : Math.min(item.quality, points);
-    }
-  }
-
-  private updateAgedBrie(item: Item) {
-    if (item.quality < MAX_QUALITY) {
-      item.quality += 1;
-    }
-
-    item.sellIn -= 1;
-    if (item.sellIn < 0 && item.quality < MAX_QUALITY) {
-      item.quality += 1;
-    }
-  }
-
-  private updateBackstagePass(item: Item) {
-    if (item.quality < MAX_QUALITY) {
-      item.quality += 1;
-    }
-    if (item.sellIn < BACKSTAGE_DOUBLE_GAIN_THRESHOLD && item.quality < MAX_QUALITY) {
-      item.quality += 1;
-    }
-    if (item.sellIn < BACKSTAGE_TRIPLE_GAIN_THRESHOLD && item.quality < MAX_QUALITY) {
-      item.quality += 1;
-    }
-
-    item.sellIn -= 1;
-    if (item.sellIn < 0) {
-      item.quality -= item.quality;
+  private updaterFor(item: Item): ItemUpdater {
+    switch (item.name) {
+      case AGED_BRIE:
+        return agedBrieUpdater;
+      case BACKSTAGE_PASS:
+        return backstagePassUpdater;
+      case SULFURAS:
+        return sulfurasUpdater;
+      default:
+        return item.name.startsWith('Conjured ') ? conjuredItemUpdater : normalItemUpdater;
     }
   }
 }
